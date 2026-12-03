@@ -68,4 +68,3 @@ Fiber length	5–20 m
 ## Output
 
 ## Result
-
