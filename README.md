@@ -57,75 +57,56 @@ Saturation output power	10–23 dBm
 Noise figure	4–6 dB
 Fiber length	5–20 m
 
+## Sample Output
+   	Graph: Gain spectrum curve peaking near 1550 nm.
+<img width="528" height="388" alt="image" src="https://github.com/user-attachments/assets/15e6aaff-d3f3-42d1-aa76-66bb575b6c93" />
+<img width="518" height="469" alt="image" src="https://github.com/user-attachments/assets/cce70c57-34f5-4634-a90e-df47c4e45b62" />
+<img width="561" height="461" alt="image" src="https://github.com/user-attachments/assets/0f298da2-0dc1-43fd-bab6-0641a5210748" />
+
 ## Python Code
-```py
+```
 import numpy as np
 import matplotlib.pyplot as plt
+h, c = 6.626e-34, 3e8
+freq = c / 1550e-9
+nsp, bw, p_in = 1.2, 50e9, 1e-6
+pump = np.linspace(0.01, 0.2, 50)
+lin_gain = 1 + 45 * pump / (pump + 0.04)
+db_gain = 10 * np.log10(lin_gain)
+wl = np.linspace(1530, 1565, 100)
+gain_wl = 30 * np.exp(-0.5 * ((wl - 1545) / 9) ** 2)
+nf = 10 * np.log10(1 / lin_gain + 2 * nsp * (1 - 1 / lin_gain))
+ase = 2 * nsp * (lin_gain - 1) * h * freq * bw
+plots = [
+    (pump, db_gain, "Pump Power (W)", "Gain (dB)", "EDFA Gain vs Pump Power"),
+    (wl, gain_wl, "Signal Wavelength (nm)", "Gain (dB)", "EDFA Gain Spectrum"),
+    (db_gain, nf, "Gain (dB)", "Noise Figure (dB)", "Noise Figure vs Gain"),
+]
+for x, y, xl, yl, t in plots:
+    plt.figure(figsize=(7, 4))
+    plt.plot(x, y, linewidth=2)
+    plt.xlabel(xl)
+    plt.ylabel(yl)
+    plt.title(t)
+    plt.grid()
+    plt.show()
+print("EDFA Performance Analysis")
+print(f"Input Power     : {p_in:.2e} W")
+print(f"Output Power    : {lin_gain[-1] * p_in:.2e} W")
+print(f"Maximum Gain    : {db_gain[-1]:.2f} dB")
+print(f"Noise Figure    : {nf[-1]:.2f} dB")
+print(f"ASE Noise Power : {ase[-1]:.2e} W")
+```
 
-# Constants
-h = 6.626e-34
-c = 3e8
-wavelength = 1550e-9
-nu = c / wavelength
-
-# Parameters
-nsp = 1.2
-B = 50e9
-Pin = 1e-6
-
-# 1. Gain vs Pump Power
-pump_power = np.linspace(0.01, 0.2, 50)
-
-G_linear = 1 + 50 * (pump_power / (pump_power + 0.05))
-G_dB = 10 * np.log10(G_linear)
-
-plt.figure()
-plt.plot(pump_power, G_dB)
-plt.xlabel("Pump Power (W)")
-plt.ylabel("Gain (dB)")
-plt.title("Gain vs Pump Power")
-plt.grid()
-plt.show()
-
-# 2. EDFA Gain Spectrum
-wavelength_nm = np.linspace(1525, 1565, 100)
-
-G_spec = 30 * np.exp(-((wavelength_nm - 1535) / 10)**2)
-
-plt.figure()
-plt.plot(wavelength_nm, G_spec)
-plt.xlabel("Wavelength (nm)")
-plt.ylabel("Gain (dB)")
-plt.title("EDFA Gain Spectrum")
-plt.grid()
-plt.show()
-
-# 3. Noise Figure
-F = 2 * nsp * (G_linear - 1) / G_linear
-NF_dB = 10 * np.log10(F)
-
-plt.figure()
-plt.plot(G_dB, NF_dB)
-plt.xlabel("Gain (dB)")
-plt.ylabel("Noise Figure (dB)")
-plt.title("Noise Figure vs Gain")
-plt.grid()
-plt.show()
-
-# 4. ASE Power
-P_ASE = 2 * nsp * (G_linear[-1] - 1) * h * nu * B
-
-print("Maximum Gain =", round(G_dB[-1], 2), "dB")
-print("Noise Figure =", round(NF_dB[-1], 2), "dB")
-print("ASE Power =", "{:.3e}".format(P_ASE), "W")
-
-```											
 ## Output
+<img width="899" height="930" alt="image" src="https://github.com/user-attachments/assets/4c9b9698-d3a3-40da-a6f9-c2d4b48b2336" />
 
-<img width="427" height="570" alt="image" src="https://github.com/user-attachments/assets/402b6015-1150-4933-9cd1-e2b10e714bab" />
+<img width="609" height="393" alt="image" src="https://github.com/user-attachments/assets/961dd742-65af-4305-8f09-0dad1a44b9ea" />
+<img width="609" height="393" alt="image" src="https://github.com/user-attachments/assets/132f9337-5ef8-46f8-b04d-564606789bc2" />
+<img width="631" height="393" alt="image" src="https://github.com/user-attachments/assets/c86594a8-22af-46fc-87fd-9ecfe1c1438e" />
+<img width="301" height="128" alt="image" src="https://github.com/user-attachments/assets/63dcb7b1-a4b0-4fd0-85af-ddbda49c05ec" />
 
-<img width="537" height="332" alt="image" src="https://github.com/user-attachments/assets/4f12b817-0697-4732-ab63-0caa945b14a1" />
+
 
 ## Result
-
-EDFA provides ~20–24 dB gain with ~5 dB noise figure.
+The EDFA was simulated in Python, showing gain rising with pump power to about 15.9 dB, a gain spectrum peaking in the C band, and a low noise figure of about 3.7 dB at high gain.
