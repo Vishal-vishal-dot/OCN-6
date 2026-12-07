@@ -57,14 +57,75 @@ Saturation output power	10–23 dBm
 Noise figure	4–6 dB
 Fiber length	5–20 m
 
-## Sample Output
-   	Graph: Gain spectrum curve peaking near 1550 nm.
-<img width="528" height="388" alt="image" src="https://github.com/user-attachments/assets/15e6aaff-d3f3-42d1-aa76-66bb575b6c93" />
-<img width="518" height="469" alt="image" src="https://github.com/user-attachments/assets/cce70c57-34f5-4634-a90e-df47c4e45b62" />
-<img width="561" height="461" alt="image" src="https://github.com/user-attachments/assets/0f298da2-0dc1-43fd-bab6-0641a5210748" />
-
 ## Python Code
+```py
+import numpy as np
+import matplotlib.pyplot as plt
 
+# Constants
+h = 6.626e-34
+c = 3e8
+wavelength = 1550e-9
+nu = c / wavelength
+
+# Parameters
+nsp = 1.2
+B = 50e9
+Pin = 1e-6
+
+# 1. Gain vs Pump Power
+pump_power = np.linspace(0.01, 0.2, 50)
+
+G_linear = 1 + 50 * (pump_power / (pump_power + 0.05))
+G_dB = 10 * np.log10(G_linear)
+
+plt.figure()
+plt.plot(pump_power, G_dB)
+plt.xlabel("Pump Power (W)")
+plt.ylabel("Gain (dB)")
+plt.title("Gain vs Pump Power")
+plt.grid()
+plt.show()
+
+# 2. EDFA Gain Spectrum
+wavelength_nm = np.linspace(1525, 1565, 100)
+
+G_spec = 30 * np.exp(-((wavelength_nm - 1535) / 10)**2)
+
+plt.figure()
+plt.plot(wavelength_nm, G_spec)
+plt.xlabel("Wavelength (nm)")
+plt.ylabel("Gain (dB)")
+plt.title("EDFA Gain Spectrum")
+plt.grid()
+plt.show()
+
+# 3. Noise Figure
+F = 2 * nsp * (G_linear - 1) / G_linear
+NF_dB = 10 * np.log10(F)
+
+plt.figure()
+plt.plot(G_dB, NF_dB)
+plt.xlabel("Gain (dB)")
+plt.ylabel("Noise Figure (dB)")
+plt.title("Noise Figure vs Gain")
+plt.grid()
+plt.show()
+
+# 4. ASE Power
+P_ASE = 2 * nsp * (G_linear[-1] - 1) * h * nu * B
+
+print("Maximum Gain =", round(G_dB[-1], 2), "dB")
+print("Noise Figure =", round(NF_dB[-1], 2), "dB")
+print("ASE Power =", "{:.3e}".format(P_ASE), "W")
+
+```											
 ## Output
 
+<img width="427" height="570" alt="image" src="https://github.com/user-attachments/assets/402b6015-1150-4933-9cd1-e2b10e714bab" />
+
+<img width="537" height="332" alt="image" src="https://github.com/user-attachments/assets/4f12b817-0697-4732-ab63-0caa945b14a1" />
+
 ## Result
+
+EDFA provides ~20–24 dB gain with ~5 dB noise figure.
